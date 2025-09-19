@@ -1,0 +1,179 @@
+@if (geminiService.isConfigured()) {
+  <div class="bg-white p-8 rounded-xl shadow-lg mb-8">
+    <p class="text-lg text-gray-600 mb-6">{{ t()('description') }}</p>
+    <form [formGroup]="recipeForm" (ngSubmit)="generateRecipes()">
+      <!-- Ingredients -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">{{ t()('ingredients') }}</label>
+          <div class="flex items-center gap-2 mb-2">
+            <input #ingredientInput type="text" [placeholder]="t()('ingredientsPlaceholder')" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta">
+            <button type="button" (click)="addIngredient(ingredientInput)" class="bg-terracotta text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors shrink-0">{{ t()('addIngredient') }}</button>
+          </div>
+          @if (ingredients.invalid && (ingredients.touched || submitted())) {
+            <p class="text-sm text-red-600 mt-1">{{t()('ingredientsRequired')}}</p>
+          }
+          <div class="flex flex-wrap gap-2 mt-2">
+            @for (ingredient of ingredients.controls; track $index) {
+              <div class="bg-sandy-beige text-earthy-green px-3 py-1 rounded-full flex items-center gap-2">
+                <span>{{ ingredient.value }}</span>
+                <button type="button" (click)="removeIngredient($index)" class="text-earthy-green hover:text-red-700 font-bold">&times;</button>
+              </div>
+            }
+          </div>
+        </div>
+        <!-- Excluded Ingredients -->
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">{{ t()('excludedIngredients') }}</label>
+          <div class="flex items-center gap-2 mb-2">
+            <input #excludedIngredientInput type="text" [placeholder]="t()('excludedIngredientsPlaceholder')" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta">
+            <button type="button" (click)="addExcludedIngredient(excludedIngredientInput)" class="bg-terracotta text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors shrink-0">{{ t()('addExcludedIngredient') }}</button>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-2">
+            @for (excluded of excludedIngredients.controls; track $index) {
+              <div class="bg-red-100 text-red-800 px-3 py-1 rounded-full flex items-center gap-2">
+                <span>{{ excluded.value }}</span>
+                <button type="button" (click)="removeExcludedIngredient($index)" class="text-red-600 hover:text-red-800 font-bold">&times;</button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-6">
+        <!-- Diet -->
+        <div>
+          <label for="diet" class="block text-gray-700 font-semibold mb-2">{{ t()('dietaryRestrictions') }}</label>
+          <select formControlName="diet" id="diet" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta bg-white">
+            <option value="none">{{ t()('none') }}</option>
+            <option value="vegetarian">{{ t()('vegetarian') }}</option>
+            <option value="vegan">{{ t()('vegan') }}</option>
+            <option value="gluten-free">{{ t()('glutenFree') }}</option>
+          </select>
+        </div>
+        <!-- Meal Type -->
+        <div>
+          <label for="mealType" class="block text-gray-700 font-semibold mb-2">{{ t()('mealType') }}</label>
+          <select formControlName="mealType" id="mealType" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta bg-white">
+            <option value="any">{{ t()('any') }}</option>
+            <option value="breakfast">{{ t()('breakfast') }}</option>
+            <option value="lunch">{{ t()('lunch') }}</option>
+            <option value="dinner">{{ t()('dinner') }}</option>
+            <option value="snack">{{ t()('snack') }}</option>
+            <option value="dessert">{{ t()('dessert') }}</option>
+          </select>
+        </div>
+        <!-- Cooking Time -->
+        <div>
+          <label for="cookingTime" class="block text-gray-700 font-semibold mb-2">{{ t()('cookingTime') }}</label>
+          <select formControlName="cookingTime" id="cookingTime" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta bg-white">
+            <option value="any">{{ t()('timeAny') }}</option>
+            <option value="under 15 minutes">{{ t()('under15') }}</option>
+            <option value="under 30 minutes">{{ t()('under30') }}</option>
+            <option value="under 60 minutes">{{ t()('under60') }}</option>
+          </select>
+        </div>
+        <!-- Difficulty -->
+        <div>
+          <label for="difficulty" class="block text-gray-700 font-semibold mb-2">{{ t()('difficulty') }}</label>
+          <select formControlName="difficulty" id="difficulty" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta bg-white">
+            <option value="any">{{ t()('difficultyAny') }}</option>
+            <option value="Easy">{{ t()('easy') }}</option>
+            <option value="Medium">{{ t()('medium') }}</option>
+            <option value="Hard">{{ t()('hard') }}</option>
+          </select>
+        </div>
+        <!-- Cuisine -->
+        <div>
+          <label for="cuisine" class="block text-gray-700 font-semibold mb-2">{{ t()('cuisine') }}</label>
+          <input formControlName="cuisine" id="cuisine" type="text" [placeholder]="t()('cuisinePlaceholder')" class="w-full px-4 py-2 border rounded-lg focus:ring-terracotta focus:border-terracotta">
+        </div>
+      </div>
+
+      <button type="submit" [disabled]="loading() || ingredients.controls.length === 0" class="w-full bg-terracotta text-white font-bold py-3 px-6 rounded-lg hover:bg-opacity-90 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed">
+        {{ t()('generateRecipes') }}
+      </button>
+    </form>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center p-8">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-terracotta mx-auto"></div>
+      <p class="mt-4 text-lg font-semibold text-gray-600">{{ t()('generating') }}</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative" role="alert">
+      <strong class="font-bold">Error: </strong>
+      <span class="block sm:inline">{{ error() }}</span>
+    </div>
+  }
+  
+  <!-- Results -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    @for (recipe of recipes(); track recipe.id) {
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300">
+        <div class="h-56 bg-sandy-beige flex items-center justify-center">
+          @if (recipe.imageUrl) {
+            <img [src]="recipe.imageUrl" [alt]="recipe.recipeName" class="w-full h-full object-cover">
+          } @else if (loadingImages()[recipe.id]) {
+            <div class="text-center">
+              <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-terracotta mx-auto"></div>
+              <p class="mt-2 text-sm text-gray-500">{{ t()('generatingImage') }}</p>
+            </div>
+          }
+        </div>
+        <div class="p-6">
+          <h2 class="text-2xl font-bold mb-2 text-earthy-green font-merriweather">{{ recipe.recipeName }}</h2>
+          <p class="text-gray-600 mb-4">{{ recipe.description }}</p>
+          
+          <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500 mb-4">
+             <span class="flex items-center gap-1">
+                {{ t()('prepTime') }}: {{ recipe.prepTime }}
+            </span>
+            <span class="flex items-center gap-1">
+                {{ t()('cookTime') }}: {{ recipe.cookingTime }}
+            </span>
+            <span class="flex items-center gap-1">{{ recipe.difficulty }}</span>
+            <span class="flex items-center gap-1">{{ recipe.cuisine }}</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <h3 class="font-semibold text-lg mb-2 text-gray-800 font-merriweather">{{ t()('ingredients') }}</h3>
+              <ul class="list-disc list-inside text-gray-600 space-y-1">
+                @for (ingredient of recipe.ingredients; track $index) {
+                  <li>{{ ingredient }}</li>
+                }
+              </ul>
+            </div>
+            <div>
+              <h3 class="font-semibold text-lg mb-2 text-gray-800 font-merriweather">{{ t()('instructions') }}</h3>
+              <ol class="list-decimal list-inside text-gray-600 space-y-2">
+                @for (instruction of recipe.instructions; track $index) {
+                  <li>{{ instruction }}</li>
+                }
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  
+  @if (!loading() && recipes().length === 0 && submitted()) {
+    <div class="text-center p-8 bg-white rounded-xl shadow-lg">
+        <p class="text-xl text-gray-500">{{ t()('noRecipes') }}</p>
+    </div>
+  }
+
+} @else {
+  <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4" role="alert">
+    <p class="font-bold">Configuration Error</p>
+    <p>Gemini API key is not configured. Please set the API_KEY environment variable.</p>
+  </div>
+}

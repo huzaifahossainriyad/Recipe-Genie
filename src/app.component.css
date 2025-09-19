@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap');
+
+:root {
+  --font-merriweather: 'Merriweather', serif;
+  --font-lato: 'Lato', sans-serif;
+  --color-warm-off-white: #F8F5F1;
+  --color-terracotta: #E07A5F;
+  --color-earthy-green: #3D405B;
+  --color-sandy-beige: #F4F1DE;
+}
+
+.font-merriweather {
+  font-family: var(--font-merriweather);
+}
+
+.font-lato {
+  font-family: var(--font-lato);
+}
+
+.bg-warm-off-white {
+  background-color: var(--color-warm-off-white);
+}
+
+.bg-sandy-beige {
+  background-color: var(--color-sandy-beige);
+}
+
+.bg-terracotta {
+  background-color: var(--color-terracotta);
+}
+.text-terracotta {
+  color: var(--color-terracotta);
+}
+.hover\:text-terracotta:hover {
+    color: var(--color-terracotta);
+}
+
+.border-terracotta {
+  border-color: var(--color-terracotta);
+}
+
+.bg-earthy-green {
+    background-color: var(--color-earthy-green);
+}
+
+.text-earthy-green {
+    color: var(--color-earthy-green);
+}
